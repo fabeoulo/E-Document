@@ -83,7 +83,8 @@ public class MtdTestIntegrityUploadPort extends BasicUploadPort implements Uploa
 
         BigDecimal testCt = mesData == null || mesData.getTestct() == null ? BigDecimal.ZERO : mesData.getTestct();
 
-        if (type != UploadType.DELETE && isRootEqualMes(mesData, statusQty, itemQty, isAutotest)) {
+        if ((type == UploadType.DELETE && mesData == null)
+                || (type != UploadType.DELETE && isRootEqualMes(mesData, statusQty, itemQty, isAutotest))) {
             return;
         }
 
