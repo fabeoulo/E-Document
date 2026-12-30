@@ -103,7 +103,9 @@
                 {name: "preAssy", isNullable: true},
                 {name: "pending", isNullable: false},
                 {name: "remark", isNullable: false},
-                {name: "cobots", isNullable: false}
+                {name: "cobots", isNullable: false},
+                {name: "cartonlabel", isNullable: false},
+                {name: "outlabel", isNullable: false}
             ]
         });
 
@@ -197,6 +199,33 @@
             }
         };
 
+        var labelOuter_events = [
+            {
+                type: 'change',
+                fn: function (e) {
+                    if (this.value == 1) {
+                        $('#tr_labelOuterCustom').removeClass("ui-state-disabled hidden");
+                    } else {
+                        $('#tr_labelOuterCustom').addClass("ui-state-disabled hidden");
+                        $('#labelOuterCustom').value = "";
+                    }
+                }
+            }
+        ];
+        var labelCarton_events = [
+            {
+                type: 'change',
+                fn: function (e) {
+                    if (this.value == 1) {
+                        $('#tr_labelCartonCustom').removeClass("ui-state-disabled hidden");
+                    } else {
+                        $('#tr_labelCartonCustom').addClass("ui-state-disabled hidden");
+                        $('#labelCartonCustom').value = "";
+                    }
+                }
+            }
+        ];
+
         //Jqgrid initialize.
         grid.jqGrid({
             url: '<c:url value="/Worktime/read" />',
@@ -252,6 +281,18 @@
 //                {label: '測試SOP', name: "testSop", width: 100, search: true, searchrules: {required: true}, searchoptions: search_string_options, edittype: "textarea", editoptions: {maxlength: 500}},
                 {label: 'KEYPART_A', name: "keypartA", width: 100, searchrules: number_search_rule, searchoptions: search_decimal_options, editrules: {number: true}, editoptions: {defaultValue: '0'}},
                 {label: 'KEYPART_B', name: "keypartB", width: 100, searchrules: number_search_rule, searchoptions: search_decimal_options, editrules: {number: true}, editoptions: {defaultValue: '0'}},
+                {label: 'KeyPart取值標籤變量', name: "keypartValueLabel", width: 100, searchrules: {required: true}, searchoptions: search_string_options, editoptions: {placeholder: "組件料號，分號(;)區隔"}},
+                {label: '自動帶入MAC數', name: "macTotalQty", width: 100, searchrules: number_search_rule, searchoptions: search_decimal_options, editrules: {integer: true, required: true}, editoptions: {defaultValue: '0'}},
+                {label: '確校數量', name: "macPrintedQty", width: 100, searchrules: number_search_rule, searchoptions: search_decimal_options, editrules: {integer: true, required: true}, editoptions: {defaultValue: '0'}},
+                {label: 'MAC標籤', name: "labelMac", width: 100, searchrules: date_search_rule, searchoptions: search_string_options},
+                {label: 'MAC列印位置', name: "macPrintedLocation", width: 100, searchrules: date_search_rule, searchoptions: search_string_options},
+                {label: '標籤列印MAC來源', name: "macPrintedFrom", width: 100, edittype: "select", editoptions: {value: "E:E;K:K"}, searchrules: date_search_rule, searchoptions: search_string_options},
+                {label: 'ETL取值標籤變量1', name: "etlVariable1", width: 130, searchrules: date_search_rule, searchoptions: search_string_options},
+                {label: 'ETL取值標籤變量1(附加屬性值)', name: "etlVariable1Aff", width: 130, searchrules: date_search_rule, searchoptions: search_string_options},
+                {label: 'ETL取值標籤變量2', name: "etlVariable2", width: 130, searchrules: date_search_rule, searchoptions: search_string_options},
+                {label: 'ETL取值標籤變量2(附加屬性值)', name: "etlVariable2Aff", width: 130, searchrules: date_search_rule, searchoptions: search_string_options},
+//                {label: 'ETL取值標籤變量3', name: "etlVariable3", width: 130, searchrules: date_search_rule, searchoptions: search_string_options},
+//                {label: 'ETL取值標籤變量3(附加屬性值)', name: "etlVariable3Aff", width: 130, searchrules: date_search_rule, searchoptions: search_string_options},
                 {label: 'PRE-ASSY', name: "preAssy.id", edittype: "select", editoptions: {value: selectOptions["preAssy"], dataEvents: preAssy_select_event, defaultValue: preAssy_default_value}, formatter: selectOptions["preAssy_func"], width: 100, searchrules: {required: true}, stype: "select", searchoptions: {value: selectOptions["preAssy"], sopt: ['eq']}},
                 {label: 'BAB_FLOW', name: "flowByBabFlowId.id", edittype: "select", editoptions: {value: selectOptions["bab_flow"], dataEvents: babFlow_select_event, defaultValue: babFlow_default_value}, formatter: selectOptions["bab_flow_func"], cellattr: hideEmptyBabFlow, width: 100, searchrules: {required: true}, stype: "select", searchoptions: {value: selectOptions["bab_flow"], sopt: ['eq']}},
                 {label: 'TEST_FLOW', name: "flowByTestFlowId.id", edittype: "select", editoptions: {value: selectOptions["test_flow"], dataEvents: testFlow_select_event, defaultValue: testFlow_default_value}, formatter: selectOptions["test_flow_func"], width: 100, searchrules: {required: true}, stype: "select", searchoptions: {value: selectOptions["test_flow"], sopt: ['eq']}},
@@ -269,15 +310,52 @@
                 {label: 'QR code', name: "qrcode", width: 60, searchrules: number_search_rule, searchoptions: search_string_options, edittype: "select", editoptions: {value: "0:0;1:1"}},
                 {label: '包裝單箱數量設定', name: "nsInOneCollectionBox", width: 100, searchrules: number_search_rule, searchoptions: search_decimal_options, editrules: {number: true}, editoptions: {defaultValue: '0'}},
                 {label: 'SN是否等於SSN', name: "partNoAttributeMaintain", edittype: "select", editoptions: {value: "N:N;:empty", defaultValue: ''}, width: 120, searchrules: {required: true}, searchoptions: search_string_options},
+                {label: '啟用料號屬性', name: "labelInformation", edittype: "select", editoptions: {value: "Y:Y;:empty", defaultValue: ''}, width: 120, searchrules: {required: true}, searchoptions: search_string_options},
+                {label: '組裝Check是否收集外部序號', name: "assyCheckSsn", edittype: "select", editoptions: {value: "N:N;Y:Y", defaultValue: 'N'}, width: 100, searchrules: {required: true}, searchoptions: search_string_options},
+                {label: '掛卡產生客戶序號', name: "ssnOnTag", edittype: "select", editoptions: {value: "Y:Y;N:N", defaultValue: 'N'}, width: 100, searchrules: {required: true}, searchoptions: search_string_options},
+                {label: '客戶序號卡關前綴碼', name: "ssnPrefix", width: 100, searchrules: {required: true}, searchoptions: search_string_options},
+                {label: '客戶序號長度設定', name: "ssnLength", width: 100, searchrules: number_search_rule, searchoptions: search_decimal_options, editrules: {integer: true, required: true}, editoptions: {defaultValue: '0'}},
+                {label: 'OuterLable標準套版選單', name: "labelOuterId.id", width: 100, edittype: "select", editoptions: {value: selectOptions["outlabel"], defaultValue: '1', dataEvents: labelOuter_events}, formatter: selectOptions["outlabel_func"], searchrules: {required: true}, stype: "select", searchoptions: {value: selectOptions["outlabel"], sopt: ['eq']}},
+                {label: 'OuterLable標籤名稱定義', name: "labelOuterCustom", width: 130, searchrules: date_search_rule, searchoptions: search_string_options},
+                {label: 'CartonLable標準套版選單', name: "labelCartonId.id", width: 100, edittype: "select", editoptions: {value: selectOptions["cartonlabel"], defaultValue: '1', dataEvents: labelCarton_events}, formatter: selectOptions["cartonlabel_func"], searchrules: {required: true}, stype: "select", searchoptions: {value: selectOptions["cartonlabel"], sopt: ['eq']}},
+                {label: 'CartonLable標籤名稱定義', name: "labelCartonCustom", width: 130, searchrules: date_search_rule, searchoptions: search_string_options},
+                {label: 'BigCartonLable標籤名稱定義', name: "labelBigCarton", width: 100, searchrules: date_search_rule, searchoptions: search_string_options},
+                {label: '2D-標籤變量名稱', name: "label2D", width: 100, searchrules: date_search_rule, searchoptions: search_string_options},
+                {label: '客戶序號標籤名稱定義', name: "labelCustomerSn", width: 100, searchrules: date_search_rule, searchoptions: search_string_options},
+                {label: 'AssyInput標籤名稱', name: "labelAssyInput", width: 100, searchrules: date_search_rule, searchoptions: search_string_options},
                 {label: 'Packing01標籤名稱', name: "labelPacking1", width: 100, searchrules: date_search_rule, searchoptions: search_string_options},
                 {label: 'Packing02標籤名稱', name: "labelPacking2", width: 100, searchrules: date_search_rule, searchoptions: search_string_options},
                 {label: 'Packing03標籤名稱', name: "labelPacking3", width: 100, searchrules: date_search_rule, searchoptions: search_string_options},
                 {label: 'Packing04標籤名稱', name: "labelPacking4", width: 100, searchrules: date_search_rule, searchoptions: search_string_options},
                 {label: 'Packing05標籤名稱', name: "labelPacking5", width: 100, searchrules: date_search_rule, searchoptions: search_string_options},
-                {label: '啟用料號屬性', name: "labelInformation", edittype: "select", editoptions: {value: "Y:Y;:empty", defaultValue: ''}, width: 120, searchrules: {required: true}, searchoptions: search_string_options},
+                {label: '標籤變量名稱1', name: "labelVariable1", width: 100, searchrules: date_search_rule, searchoptions: search_string_options},
+                {label: '標籤變量名稱1(附加屬性值)', name: "labelVariable1Aff", width: 100, searchrules: date_search_rule, searchoptions: search_string_options},
+                {label: '標籤變量名稱2', name: "labelVariable2", width: 100, searchrules: date_search_rule, searchoptions: search_string_options},
+                {label: '標籤變量名稱2(附加屬性值)', name: "labelVariable2Aff", width: 100, searchrules: date_search_rule, searchoptions: search_string_options},
+                {label: '標籤變量名稱3', name: "labelVariable3", width: 100, searchrules: date_search_rule, searchoptions: search_string_options},
+                {label: '標籤變量名稱3(附加屬性值)', name: "labelVariable3Aff", width: 100, searchrules: date_search_rule, searchoptions: search_string_options},
+                {label: '標籤變量名稱4', name: "labelVariable4", width: 100, searchrules: date_search_rule, searchoptions: search_string_options},
+                {label: '標籤變量名稱4(附加屬性值)', name: "labelVariable4Aff", width: 100, searchrules: date_search_rule, searchoptions: search_string_options},
+                {label: '標籤變量名稱5', name: "labelVariable5", width: 100, searchrules: date_search_rule, searchoptions: search_string_options},
+                {label: '標籤變量名稱5(附加屬性值)', name: "labelVariable5Aff", width: 100, searchrules: date_search_rule, searchoptions: search_string_options},
+//                {label: '標籤變量名稱6', name: "labelVariable6", width: 100, searchrules: date_search_rule, searchoptions: search_string_options},
+//                {label: '標籤變量名稱6(附加屬性值)', name: "labelVariable6Aff", width: 100, searchrules: date_search_rule, searchoptions: search_string_options},
+//                {label: '標籤變量名稱7', name: "labelVariable7", width: 100, searchrules: date_search_rule, searchoptions: search_string_options},
+//                {label: '標籤變量名稱7(附加屬性值)', name: "labelVariable7Aff", width: 100, searchrules: date_search_rule, searchoptions: search_string_options},
+//                {label: '標籤變量名稱8', name: "labelVariable8", width: 100, searchrules: date_search_rule, searchoptions: search_string_options},
+//                {label: '標籤變量名稱8(附加屬性值)', name: "labelVariable8Aff", width: 100, searchrules: date_search_rule, searchoptions: search_string_options},
+//                {label: '標籤變量名稱9', name: "labelVariable9", width: 100, searchrules: date_search_rule, searchoptions: search_string_options},
+//                {label: '標籤變量名稱9(附加屬性值)', name: "labelVariable9Aff", width: 100, searchrules: date_search_rule, searchoptions: search_string_options},
+//                {label: '標籤變量名稱10', name: "labelVariable10", width: 100, searchrules: date_search_rule, searchoptions: search_string_options},
+//                {label: '標籤變量名稱10(附加屬性值)', name: "labelVariable10Aff", width: 100, searchrules: date_search_rule, searchoptions: search_string_options},
+//                {label: '標籤變量名稱11', name: "labelVariable11", width: 100, edittype: "select", editoptions: {value: "empty:empty;COO:COO", defaultValue: 'empty'}, searchrules: {required: true}, searchoptions: search_string_options},
+//                {label: '標籤變量名稱11(附加屬性值)', name: "labelVariable11AffId.id", width: 100, edittype: "select", editoptions: {value: selectOptions["11Aff_labelVariable"], defaultValue: labelVariable11AffId_default_value, dataEvents: labelVariable11Aff_events}, formatter: selectOptions["11Aff_labelVariable_func"], searchrules: {required: true}, stype: "select", searchoptions: {value: selectOptions["11Aff_labelVariable"], sopt: ['eq']}},
+//                {label: '標籤變量名稱12', name: "labelVariable12", width: 100, edittype: "select", editoptions: {value: "empty:empty;COO_2D:COO_2D", defaultValue: 'empty'}, searchrules: {required: true}, searchoptions: search_string_options},
+//                {label: '標籤變量名稱12(附加屬性值)', name: "labelVariable12AffId.id", width: 100, edittype: "select", editoptions: {value: selectOptions["12Aff_labelVariable"], defaultValue: labelVariable12AffId_default_value}, formatter: selectOptions["12Aff_labelVariable_func"], searchrules: {required: true}, stype: "select", searchoptions: {value: selectOptions["12Aff_labelVariable"], sopt: ['eq']}},
                 {label: '禮盒總重量(含配件)(kg)', name: "weight", width: 100, searchrules: number_search_rule, searchoptions: search_decimal_options, editrules: {number: true, required: true}, editoptions: {defaultValue: '0'}},
                 {label: '禮盒總重量(附加屬性質)', name: "weightAff", width: 100, searchrules: number_search_rule, searchoptions: search_decimal_options, editrules: {number: true, required: true}, editoptions: {defaultValue: '0.05'}},
                 {label: '整箱總重量誤差值(kg)', name: "tolerance", width: 100, searchrules: number_search_rule, searchoptions: search_decimal_options, editrules: {number: true, required: true}, editoptions: {defaultValue: '0'}},
+                {label: '專案機種出貨棧板需求', name: "shippingPallet", edittype: "select", editoptions: {value: " :empty;Y:Y", defaultValue: ' '}, width: 100, searchrules: {required: true}, searchoptions: search_string_options},
                 {label: 'A膠溶劑量', name: "materialVolumeA", width: 100, searchrules: number_search_rule, searchoptions: search_decimal_options, editrules: {number: true, required: true}, editoptions: {defaultValue: '0'}},
                 {label: 'B膠溶劑量', name: "materialVolumeB", width: 100, searchrules: number_search_rule, searchoptions: search_decimal_options, editrules: {number: true, required: true}, editoptions: {defaultValue: '0'}},
                 {label: '前置工時', name: "assyLeadTime", width: 80, searchrules: number_search_rule, searchoptions: search_decimal_options, editrules: {number: true}, formoptions: {elmsuffix: addFormulaCheckbox("assyLeadTime")}, editoptions: {defaultValue: '0'}},
@@ -344,10 +422,11 @@
                 {startColumnName: 'seal', numberOfColumns: 2, titleText: '<em>Seal</em>'},
                 {startColumnName: 'opticalBonding', numberOfColumns: 3, titleText: '<em>Optical bonding</em>'},
                 {startColumnName: 'arFilmAttachment', numberOfColumns: 3, titleText: '<em>Assembly</em>'},
+                {startColumnName: 'macTotalQty', numberOfColumns: 9, titleText: '<em>MAC</em>'},
                 {startColumnName: 'ce', numberOfColumns: 9, titleText: '<em>外箱Label產品資訊 (1：要印   0：不印)</em>'},
                 {startColumnName: 'nsInOneCollectionBox', numberOfColumns: 1, titleText: '<em>N合1集合箱</em>'},
-                {startColumnName: 'partNoAttributeMaintain', numberOfColumns: 6, titleText: '<em>料號屬性值維護</em>'},
-                {startColumnName: 'labelInformation', numberOfColumns: 1, titleText: '<em>標籤</em>'},
+                {startColumnName: 'partNoAttributeMaintain', numberOfColumns: 29, titleText: '<em>料號屬性值維護</em>'},
+//                {startColumnName: 'labelInformation', numberOfColumns: 1, titleText: '<em>標籤</em>'},
                 {startColumnName: 'materialVolumeA', numberOfColumns: 2, titleText: '<em>A/B material volume(c.c.)</em>'},
                 {startColumnName: 'assyLeadTime', numberOfColumns: 2, titleText: '<em>組裝效率</em>'},
                 {startColumnName: 'weight', numberOfColumns: 3, titleText: '<em>包裝重量</em>'}

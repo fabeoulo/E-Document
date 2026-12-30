@@ -7,10 +7,12 @@ package com.advantech.controller;
 
 import com.advantech.jqgrid.PageInfo;
 import com.advantech.model.BusinessGroup;
+import com.advantech.model.CartonLabel;
 import com.advantech.model.Cobot;
 import com.advantech.model.Floor;
 import com.advantech.model.Flow;
 import com.advantech.model.FlowGroup;
+import com.advantech.model.OutLabel;
 import com.advantech.model.Pending;
 import com.advantech.model.PreAssy;
 import com.advantech.model.Remark;
@@ -23,10 +25,12 @@ import com.advantech.model.WorkCenter;
 import com.advantech.model.Worktime;
 import com.advantech.model.WorktimeAutouploadSetting;
 import com.advantech.service.BusinessGroupService;
+import com.advantech.service.CartonLabelService;
 import com.advantech.service.CobotService;
 import com.advantech.service.FloorService;
 import com.advantech.service.FlowGroupService;
 import com.advantech.service.FlowService;
+import com.advantech.service.OutLabelService;
 import com.advantech.service.UserService;
 import com.advantech.service.PendingService;
 import com.advantech.service.PreAssyService;
@@ -102,10 +106,28 @@ public class WorktimeSelectOptionController {
     private CobotService cobotService;
 
     @Autowired
+    private OutLabelService outlabelService;
+
+    @Autowired
+    private CartonLabelService cartonlabelService;
+
+    @Autowired
     private WorktimeAutouploadSettingService worktimeAutouploadSettingService;
 
     @Autowired
     private WorktimeService worktimeService;
+
+    @ResponseBody
+    @RequestMapping(value = "/outlabel", method = {RequestMethod.POST})
+    protected List<OutLabel> getOutLabelOption() {
+        return outlabelService.findAll();
+    }
+
+    @ResponseBody
+    @RequestMapping(value = "/cartonlabel", method = {RequestMethod.POST})
+    protected List<CartonLabel> getCartonLabelOption() {
+        return cartonlabelService.findAll();
+    }
 
     @ResponseBody
     @RequestMapping(value = "/floor", method = {RequestMethod.POST})
